@@ -3,7 +3,7 @@
 // Purpose:     The main window (header)
 // Author:      Jan Buchholz
 // Created:     2025-10-13
-// Changed:     2026-11-06
+// Changed:     2026-11-27
 /////////////////////////////////////////////////////////////////////////////
 
 #pragma once
@@ -32,8 +32,7 @@ class MainWindow : public QMainWindow {
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
-    void closeEvent(QCloseEvent *e);
-    bool event(QEvent *event);
+    void closeEvent(QCloseEvent *e) override;
 
 private:
     Ui::MainWindow *ui;
@@ -47,8 +46,7 @@ private:
     QString m_lastFolder;
     QString m_fileName;
     Dialogs mc_dialogs;
-    const QStringList fontSizeList = {"8", "9", "10", "11", "12", "13", "14", "16", "18"};
-    void setIcons();
+    const QStringList fontSizeList = {"8", "9", "10", "11", "12", "13", "14", "16", "18", "20", "22"};
     void createToolBars();
     void createSplitters();
     void createStatusBar();
@@ -85,7 +83,7 @@ private slots:
     void onAddNote();
     void onDeleteNote();
     void onEditNote();
-
+    void onOptionsThemeChanged();
     void onCurrentFontChanged(const QFont);
     void onCurrentTextChanged(const QString);
     void onTextChanged();

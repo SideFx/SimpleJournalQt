@@ -3,7 +3,7 @@
 // Purpose:     QListWidget & QTextEdit logic, JSON conversion (header)
 // Author:      Jan Buchholz
 // Created:     2025-10-13
-// Changed:     2026-11-06
+// Changed:     2026-11-27
 /////////////////////////////////////////////////////////////////////////////
 
 #pragma once
@@ -38,9 +38,7 @@ public:
     bool addListItem();
     bool editListItem();
     bool deleteListItem();
-    void updateIcons();
     UILogic::journalData getSelectedListItem();
-    bool getTextChangeIgnore() const {return m_textChangeIgnore;}
     void openListSettingsDialog();
     bool isAnyItemSelected();
     int getItemCount();
@@ -55,7 +53,6 @@ private:
     QVector<journalData> m_data;
     SyncHelper* mc_synchelper;
     int m_id;
-    bool m_textChangeIgnore;
     void createListWidget();
     void createMdViewer();
     void createMdEditor();

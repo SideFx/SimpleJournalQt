@@ -33,7 +33,7 @@ endif()
         mainwindow.cpp
         mainwindow.h
         mainwindow.ui
-        jbstyles.hpp
+
         constants.h
         jbpreferences.cpp jbpreferences.h
         resources.qrc
@@ -52,6 +52,7 @@ endif()
         imagehandler.cpp imagehandler.h
         jbfontcombobox.hpp
         Info.plist.in
+        thememanager.hpp
     )
 endif()
 

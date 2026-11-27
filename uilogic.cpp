@@ -3,16 +3,16 @@
 // Purpose:     The main window (header)
 // Author:      Jan Buchholz
 // Created:     2025-10-13
-// Changed:     2026-11-06
+// Changed:     2026-11-27
 /////////////////////////////////////////////////////////////////////////////
 
 #include "uilogic.h"
 #include "listfontdialog.h"
 #include "listitemdialog.h"
 #include "iconlist.h"
-#include "jbstyles.hpp"
 #include <QJsonArray>
 #include <QJsonDocument>
+#include "thememanager.hpp"
 
 UILogic::UILogic(QMainWindow *parent) : QObject(parent), m_mainWindow(parent) {
     createListWidget();
@@ -36,7 +36,7 @@ void UILogic::startUp(const QByteArray ba, QString workDir) {
     for (auto &j : m_data) {
         QListWidgetItem *item = new QListWidgetItem(m_listWidget, c_userType);
         item->setData(Qt::UserRole, j.id);
-        item->setIcon(createThemedIcon(iconList.getIconPathAtIndex(j.icon)));
+        item->setIcon(ThemeManager::createThemedIcon(iconList.getIconPathAtIndex(j.icon)));
         item->setText(j.subject);
         m_listWidget->addItem(item);
         if (m_id < j.id) m_id = j.id;
@@ -51,7 +51,9 @@ void UILogic::startUp(const QByteArray ba, QString workDir) {
 void UILogic::resetAll() {
     m_listWidget->clear();
     m_mdViewer->clear();
+    m_mdEditor->blockSignals(true);
     m_mdEditor->clear();
+    m_mdEditor->blockSignals(false);
     m_data.clear();
     mc_synchelper->invalidateImageCache();
     m_id = 0;
@@ -69,6 +71,8 @@ void UILogic::createListWidget(){
     m_listWidget->setDragDropMode(QAbstractItemView::InternalMove);
     m_listWidget->setDragDropOverwriteMode(false);
     m_listWidget->setDefaultDropAction(Qt::MoveAction);
+    m_listWidget->setFrameStyle(QStyleOptionFrame::None);
+    m_listWidget->setAutoFillBackground(true);
 }
 
 void UILogic::createMdViewer() {
@@ -77,6 +81,8 @@ void UILogic::createMdViewer() {
     m_mdViewer->setLineWrapMode(QTextEdit::WidgetWidth);
     m_mdViewer->setAcceptRichText(false);
     m_mdViewer->setOpenExternalLinks(true);
+    m_mdViewer->setFrameStyle(QStyleOptionFrame::None);
+    m_mdViewer->setAutoFillBackground(true);
 }
 
 void UILogic::createMdEditor() {
@@ -86,6 +92,8 @@ void UILogic::createMdEditor() {
     m_mdEditor->setLineWrapMode(QTextEdit::WidgetWidth);
     m_mdEditor->setOverwriteMode(false);
     m_mdEditor->setUndoRedoEnabled(true);
+    m_mdEditor->setFrameStyle(QStyleOptionFrame::None);
+    m_mdEditor->setAutoFillBackground(true);
 }
 
 bool UILogic::addListItem() {
@@ -99,7 +107,7 @@ bool UILogic::addListItem() {
         IconList iconList;
         QListWidgetItem *item = new QListWidgetItem(m_listWidget, c_userType);
         item->setData(Qt::UserRole, data.id);
-        item->setIcon(createThemedIcon(iconList.getIconPathAtIndex(data.icon)));
+        item->setIcon(ThemeManager::createThemedIcon(iconList.getIconPathAtIndex(data.icon)));
         item->setText(data.subject);
         m_listWidget->addItem(item);
         m_listWidget->setCurrentItem(item);
@@ -140,21 +148,6 @@ bool UILogic::editListItem() {
         }
     }
     return changed;
-}
-
-// ---react to theme changes (light/dark)---
-void UILogic::updateIcons() {
-    IconList iconList;
-    for (int i = 0; i < m_listWidget->count(); ++i) {
-        QListWidgetItem *item = m_listWidget->item(i);
-        for (auto &p : m_data) {
-            if (p.id == item->data(Qt::UserRole).toInt()) {
-                item->setIcon(createThemedIcon(iconList.getIconPathAtIndex(p.icon)));
-                break;
-            }
-        }
-    }
-    m_listWidget->viewport()->update();
 }
 
 bool UILogic::deleteListItem(){
@@ -290,10 +283,11 @@ void UILogic::onCurrentItemChanged(QListWidgetItem *current, QListWidgetItem *pr
         setPayload(previous->data(Qt::UserRole).toInt(), m_mdEditor->toPlainText());
     }
     if (current) {
-        m_textChangeIgnore = true;
         QString md = getPayLoad(current->data(Qt::UserRole).toInt());
+        m_mdEditor->blockSignals(true);
         m_mdEditor->setPlainText(md);
-        m_textChangeIgnore = false;
+        mc_synchelper->syncToViewer();
+        m_mdEditor->blockSignals(false);
         m_mdEditor->setFocus();
     }
 }

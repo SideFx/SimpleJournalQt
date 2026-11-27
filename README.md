@@ -85,3 +85,5 @@ organizing and editing notes with Markdown support:
 - Refined stylesheets
 - QListWidgetItem, now using Qt::UserRole instead of type() to store the item id
 
+**2026-11-26:**
+- Implemented a theme manager to switch between light/dark palette and redraw the svg icons

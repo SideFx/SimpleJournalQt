@@ -3,7 +3,7 @@
 // Purpose:     Constants and text snippets
 // Author:      Jan Buchholz
 // Created:     2025-10-13
-// Changed:     2026-11-06
+// Changed:     2026-11-27
 /////////////////////////////////////////////////////////////////////////////
 
 #pragma once
@@ -11,7 +11,7 @@
 #include <QString>
 
 #define APPNAME "SimpleJournalQt"
-#define APPVERSION "1.3"
+#define APPVERSION "1.4"
 #define APP_FOLDER "SimpleJournalQt"
 #define SET_COMPANY "org.jan.buchholz"
 #define SET_WGEOMETRY "mainwindow/geometry"
@@ -22,6 +22,7 @@
 #define SET_EDITORFONT "options/editorfont"
 #define SET_LISTFONT "options/listfont"
 #define SET_ICONSIZE "options/iconsize"
+#define SET_THEME "options/theme"
 #define PLACEHOLDER " [*]"
 
 int constexpr MAX_ICONSIZE = 24;

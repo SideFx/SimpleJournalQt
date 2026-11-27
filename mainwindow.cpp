@@ -3,7 +3,7 @@
 // Purpose:     The main window
 // Author:      Jan Buchholz
 // Created:     2025-10-13
-// Changed:     2026-11-06
+// Changed:     2026-11-27
 /////////////////////////////////////////////////////////////////////////////
 
 #include "mainwindow.h"
@@ -12,11 +12,11 @@
 #include <QMessageBox>
 #include <QFileInfo>
 #include <QDir>
-#include "jbstyles.hpp"
 #include "constants.h"
 #include "jbpreferences.h"
 #include "aboutdialog.h"
 #include "appio.h"
+#include "thememanager.hpp"
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent),
                                           ui(new Ui::MainWindow),
@@ -25,7 +25,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent),
     mc_uiLogic = new UILogic(this);
     ui->mainAppInfo->setToolTip(tr("About") + " " + APPNAME);
     ui->mainAppInfo->setText(tr("About") + " " + APPNAME);
-    setIcons();
     createToolBars();
     createSplitters();
     createStatusBar();
@@ -60,38 +59,57 @@ void MainWindow::createToolBars() {
     m_mainListToolBar->setAutoFillBackground(true);
     m_mainListToolBar->setIconSize(QSize(DEF_ICONSIZE, DEF_ICONSIZE));
     m_mainListToolBar->setFixedHeight(DEF_TB_HEIGHT);
-    setUnifiedTitleAndToolBarOnMac(false);
-    m_mainToolBar->setStyleSheet(styleToolBar);
-    m_mainListToolBar->setStyleSheet(styleToolBar);
+    setUnifiedTitleAndToolBarOnMac(true);
 #if defined(Q_OS_MACOS)
     pointSize = 12;
 #endif
     this->addToolBar(Qt::TopToolBarArea, m_mainToolBar);
     this->addToolBar(m_mainListToolBar);
     m_mainListToolBar->addAction(ui->listAddNote);
+    ThemeManager::registerActionIcon(ui->listAddNote, ":/tb/assets/treeTB_CreateNote.svg");
     m_mainListToolBar->addAction(ui->listEditNote);
+    ThemeManager::registerActionIcon(ui->listEditNote, ":/tb/assets/mainTB_Edit_2.svg");
     m_mainListToolBar->addAction(ui->listDeleteNote);
+    ThemeManager::registerActionIcon(ui->listDeleteNote, ":/tb/assets/treeTB_Delete.svg");
     m_mainListToolBar->addSeparator();
     m_mainListToolBar->addAction(ui->listSettings);
+    ThemeManager::registerActionIcon(ui->listSettings, ":/tb/assets/mainTB_Settings.svg");
     m_mainToolBar->addAction(ui->mainNewFile);
+    ThemeManager::registerActionIcon(ui->mainNewFile, ":/tb/assets/mainTB_New.svg");
     m_mainToolBar->addAction(ui->mainOpenFile);
+    ThemeManager::registerActionIcon(ui->mainOpenFile, ":/tb/assets/mainTB_Open.svg");
     m_mainToolBar->addAction(ui->mainSaveFile);
+    ThemeManager::registerActionIcon(ui->mainSaveFile, ":/tb/assets/mainTB_Save.svg");
     m_mainToolBar->addAction(ui->mainSaveFileAs);
+    ThemeManager::registerActionIcon(ui->mainSaveFileAs, ":/tb/assets/mainTB_SaveAs.svg");
     m_mainToolBar->addSeparator();
     m_mainToolBar->addAction(ui->mainEditCopy);
+    ThemeManager::registerActionIcon(ui->mainEditCopy, ":/tb/assets/mainTB_Copy.svg");
     m_mainToolBar->addAction(ui->mainEditCut);
+    ThemeManager::registerActionIcon(ui->mainEditCut, ":/tb/assets/mainTB_Cut.svg");
     m_mainToolBar->addAction(ui->mainEditPaste);
+    ThemeManager::registerActionIcon(ui->mainEditPaste, ":/tb/assets/mainTB_Paste.svg");
     m_mainToolBar->addAction(ui->mainEditSelectAll);
+    ThemeManager::registerActionIcon(ui->mainEditSelectAll, ":/tb/assets/mainTB_SelectAll.svg");
     m_mainToolBar->addAction(ui->mainEditUndo);
+    ThemeManager::registerActionIcon(ui->mainEditUndo, ":/tb/assets/mainTB_Undo.svg");
     m_mainToolBar->addAction(ui->mainEditRedo);
+    ThemeManager::registerActionIcon(ui->mainEditRedo, ":/tb/assets/mainTB_Redo.svg");
     m_mainToolBar->addSeparator();
     m_mainToolBar->addAction(ui->mainEditFormatBold);
+    ThemeManager::registerActionIcon(ui->mainEditFormatBold, ":/tb/assets/mainTB_FormatBold.svg");
     m_mainToolBar->addAction(ui->mainEditFormatItalic);
+    ThemeManager::registerActionIcon(ui->mainEditFormatItalic, ":/tb/assets/mainTB_FormatItalic.svg");
     m_mainToolBar->addAction(ui->mainEditFormatStrikethrough);
+    ThemeManager::registerActionIcon(ui->mainEditFormatStrikethrough, ":/tb/assets/mainTB_FormatStrikethrough.svg");
     m_mainToolBar->addAction(ui->mainEditFormatCode);
+    ThemeManager::registerActionIcon(ui->mainEditFormatCode, ":/tb/assets/mainTB_FormatCode.svg");
     m_mainToolBar->addAction(ui->mainEditFormatHighlight);
+    ThemeManager::registerActionIcon(ui->mainEditFormatHighlight, ":/tb/assets/mainTB_FormatHighlight.svg");
     m_mainToolBar->addSeparator();
     m_mainToolBar->addAction(ui->mainToggleLock);
+    ThemeManager::registerActionIcon(ui->mainToggleLock, ":/tb/assets/mainTB_Locked.svg");
+    ThemeManager::registerActionIcon(ui->mainToggleLock, ":/tb/assets/mainTB_Unlocked.svg");
     m_mainToolBar->addSeparator();
     QWidget* spacerSmall = new QWidget(this);
     spacerSmall->setMinimumWidth(25);
@@ -107,14 +125,20 @@ void MainWindow::createToolBars() {
     QWidget* spacerLarge = new QWidget(this);
     spacerLarge->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     m_mainToolBar->addWidget(spacerLarge);
+    m_mainToolBar->addAction(ui->mainOptionsTheme);
+    ThemeManager::registerActionIcon(ui->mainOptionsTheme, ":/tb/assets/mainTB_Theme.svg");
+    m_mainToolBar->addSeparator();
     m_mainToolBar->addAction(ui->mainAppInfo);
+    ThemeManager::registerActionIcon(ui->mainAppInfo, ":/tb/assets/mainTB_Info.svg");
     m_mainToolBar->addAction(ui->mainAppQuit);
+    ThemeManager::registerActionIcon(ui->mainAppQuit, ":/tb/assets/mainTB_Quit_2.svg");
 }
 
 void MainWindow::createSplitters() {
     m_mainSplitter = new QSplitter(this);
     m_mainSplitter->setObjectName("mainSplitter");
     m_mainSplitter->setOrientation(Qt::Horizontal);
+    m_mainSplitter->setAutoFillBackground(true);
     m_treeSplitter = new QSplitter(this);
     m_treeSplitter->setObjectName("treeSplitter");
     m_treeSplitter->setOrientation(Qt::Vertical);
@@ -125,6 +149,7 @@ void MainWindow::createSplitters() {
     m_editorSplitter = new QSplitter(this);
     m_editorSplitter->setObjectName("editorSplitter");
     m_editorSplitter->setOrientation(Qt::Vertical);
+    m_editorSplitter->setAutoFillBackground(true);
     m_editorSplitter->addWidget(mc_uiLogic->getmdViewer());
     m_editorSplitter->addWidget(mc_uiLogic->getmdEditor());
     m_mainSplitter->addWidget(m_editorSplitter);
@@ -134,39 +159,12 @@ void MainWindow::createSplitters() {
         handle->setVisible(false);
         handle->setEnabled(false);
     }
-    m_mainSplitter->setStyleSheet(styleSplitterHandle);
-    m_editorSplitter->setStyleSheet(styleSplitterHandle);
 }
 
 void MainWindow::createStatusBar() {
     m_statusBar = new QStatusBar(this);
     this->setStatusBar(m_statusBar);
-    m_statusBar->setStyleSheet(styleStatusBar);
-}
-
-// ---adapt svg icons to selected theme (light/dark)---
-void MainWindow::setIcons() {
-    ui->mainNewFile->setIcon(createThemedIcon(":/tb/assets/mainTB_New.svg"));
-    ui->mainOpenFile->setIcon(createThemedIcon(":/tb/assets/mainTB_Open.svg"));
-    ui->mainSaveFile->setIcon(createThemedIcon(":/tb/assets/mainTB_Save.svg"));
-    ui->mainSaveFileAs->setIcon(createThemedIcon(":/tb/assets/mainTB_SaveAs.svg"));
-    ui->mainAppInfo->setIcon(createThemedIcon(":/tb/assets/mainTB_Info.svg"));
-    ui->mainAppQuit->setIcon(createThemedIcon(":/tb/assets/mainTB_Quit_2.svg"));
-    ui->mainEditCopy->setIcon(createThemedIcon(":/tb/assets/mainTB_Copy.svg"));
-    ui->mainEditCut->setIcon(createThemedIcon(":/tb/assets/mainTB_Cut.svg"));
-    ui->mainEditPaste->setIcon(createThemedIcon(":/tb/assets/mainTB_Paste.svg"));
-    ui->mainEditSelectAll->setIcon(createThemedIcon(":/tb/assets/mainTB_SelectAll.svg"));
-    ui->mainEditUndo->setIcon(createThemedIcon(":/tb/assets/mainTB_Undo.svg"));
-    ui->mainEditRedo->setIcon(createThemedIcon(":/tb/assets/mainTB_Redo.svg"));
-    ui->mainEditFormatBold->setIcon(createThemedIcon(":/tb/assets/mainTB_FormatBold.svg"));
-    ui->mainEditFormatItalic->setIcon(createThemedIcon(":/tb/assets/mainTB_FormatItalic.svg"));
-    ui->mainEditFormatStrikethrough->setIcon(createThemedIcon(":/tb/assets/mainTB_FormatStrikethrough.svg"));
-    ui->mainEditFormatCode->setIcon(createThemedIcon(":/tb/assets/mainTB_FormatCode.svg"));
-    ui->mainEditFormatHighlight->setIcon(createThemedIcon(":/tb/assets/mainTB_FormatHighlight.svg"));
-    ui->listAddNote->setIcon(createThemedIcon(":/tb/assets/treeTB_CreateNote.svg"));
-    ui->listEditNote->setIcon(createThemedIcon(":/tb/assets/mainTB_Edit_2.svg"));
-    ui->listDeleteNote->setIcon(createThemedIcon(":/tb/assets/treeTB_Delete.svg"));
-    ui->listSettings->setIcon(createThemedIcon(":/tb/assets/mainTB_Settings.svg"));
+    m_statusBar->setAutoFillBackground(true);
 }
 
 void MainWindow::populateMainMenu() {
@@ -197,6 +195,8 @@ void MainWindow::populateMainMenu() {
     ui->menuEdit->addSeparator();
     ui->menuEdit->addAction(ui->mainToggleLock);
     ui->menuOptions->addAction(ui->listSettings);
+    ui->menuOptions->addSeparator();
+    ui->menuOptions->addAction(ui->mainOptionsTheme);
     ui->menuHelp->addAction(ui->mainAppInfo);
 }
 
@@ -225,7 +225,8 @@ void MainWindow::setConnections() {
     connect(ui->listEditNote, &QAction::triggered, this, &MainWindow::onEditNote);
     connect(ui->listDeleteNote, &QAction::triggered, this, &MainWindow::onDeleteNote);
     connect(ui->listSettings, &QAction::triggered, this, &MainWindow::onListSettings);
-    connect(mc_uiLogic->getmdViewer(), &QTextEdit::textChanged, this, &MainWindow::onTextChanged);
+    connect(ui->mainOptionsTheme, &QAction::triggered, this, &MainWindow::onOptionsThemeChanged);
+    connect(mc_uiLogic->getmdEditor(), &QTextEdit::textChanged, this, &MainWindow::onTextChanged);
     connect(mc_uiLogic, &UILogic::listChanged, this, &MainWindow::onListChanged);
 }
 
@@ -239,6 +240,7 @@ void MainWindow::savePreferences() {
     prefs.PushFont(SET_LISTFONT, mc_uiLogic->getListWidget()->font());
     quint64 iconSize = mc_uiLogic->getListWidget()->iconSize().width();
     prefs.PushNumber(SET_ICONSIZE, iconSize);
+    prefs.PushNumber(SET_THEME, static_cast<int>(ThemeManager::getTheme()));
     prefs.SavePreferencesToDefaultLocation(SET_COMPANY, APPNAME);
 }
 
@@ -265,6 +267,8 @@ void MainWindow::loadPreferences() {
             quint64 iconSize = prefs.PopNumber(SET_ICONSIZE);
             if (iconSize < MIN_ICONSIZE || iconSize > MAX_ICONSIZE) iconSize = DEF_ICONSIZE;
             mc_uiLogic->getListWidget()->setIconSize(QSize(iconSize, iconSize));
+            ThemeManager::Theme theme = static_cast<ThemeManager::Theme>(prefs.PopNumber(SET_THEME));
+            ThemeManager::applyTheme(theme);
         }
         catch (...) {}
     }
@@ -276,12 +280,12 @@ void MainWindow::setLockStatus() {
     bool b = ui->mainToggleLock->isChecked();
     bool c = mc_uiLogic->getItemCount() > 0;
     if (b) {
-        ui->mainToggleLock->setIcon(createThemedIcon(":/tb/assets/mainTB_Locked.svg"));
+        ui->mainToggleLock->setIcon(ThemeManager::createThemedIcon(":/tb/assets/mainTB_Locked.svg"));
         ui->mainToggleLock->setText(tr("Edit mode"));
         ui->mainToggleLock->setToolTip(tr("Switch to edit mode"));
     }
     else {
-        ui->mainToggleLock->setIcon(createThemedIcon(":/tb/assets/mainTB_Unlocked.svg"));
+        ui->mainToggleLock->setIcon(ThemeManager::createThemedIcon(":/tb/assets/mainTB_Unlocked.svg"));
         ui->mainToggleLock->setText(tr("View mode"));
         ui->mainToggleLock->setToolTip(tr("Switch to view mode"));
     }
@@ -303,10 +307,8 @@ void MainWindow::setLockStatus() {
         handle->setVisible(!b);
         handle->setEnabled(!b);
     }
-#if defined(Q_OS_MACOS)
     if (b) m_editorSplitter->setHandleWidth(0);
     else m_editorSplitter->setHandleWidth(3);
-#endif
 }
 
 void MainWindow::closeEvent(QCloseEvent *e) {
@@ -328,17 +330,14 @@ void MainWindow::closeEvent(QCloseEvent *e) {
     e->accept();
 }
 
-// ---react to theme changes---
-bool MainWindow::event(QEvent *event) {
-    if (event->type() == QEvent::ThemeChange) {
-        setIcons();
-        mc_uiLogic->updateIcons();
-    }
-    return QMainWindow::event(event);
+void MainWindow::onOptionsThemeChanged() {
+    ThemeManager::Theme newTheme = (ThemeManager::getTheme() == ThemeManager::Theme::Dark)
+    ? ThemeManager::Theme::Light : ThemeManager::Theme::Dark;
+    ThemeManager::applyTheme(newTheme);
 }
 
 void MainWindow::onTextChanged() {
-    if (!mc_uiLogic->getTextChangeIgnore()) setWindowModified(true);
+    setWindowModified(true);
 }
 
 // font combobox
